@@ -1,0 +1,71 @@
+<mat-card appearance="outlined" class="panel">
+  <mat-card-header>
+    <div mat-card-avatar class="avatar">
+      <mat-icon>hub</mat-icon>
+    </div>
+    <mat-card-title>Airtable Connection</mat-card-title>
+    <mat-card-subtitle>Part A — OAuth + API sync</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status(); as s) {
+      <div class="status-row">
+        @if (s.connected) {
+          <mat-chip-set>
+            <mat-chip highlighted color="primary">
+              <mat-icon matChipAvatar>check_circle</mat-icon>
+              Connected
+            </mat-chip>
+          </mat-chip-set>
+          @if (s.expiresAt) {
+            <span class="muted">Token expires {{ s.expiresAt | date: 'short' }}</span>
+          }
+        } @else if (!s.configured) {
+          <mat-chip-set>
+            <mat-chip>
+              <mat-icon matChipAvatar>warning</mat-icon>
+              OAuth not configured
+            </mat-chip>
+          </mat-chip-set>
+          <span class="muted">Set AIRTABLE_CLIENT_ID in the backend .env to enable real OAuth.</span>
+        } @else {
+          <mat-chip-set><mat-chip>Not connected</mat-chip></mat-chip-set>
+        }
+      </div>
+    }
+
+    @if (syncJob(); as job) {
+      <div class="sync-progress">
+        @if (syncing()) {
+          <mat-progress-bar
+            [mode]="job.total ? 'determinate' : 'indeterminate'"
+            [value]="progressPct"></mat-progress-bar>
+        }
+        <p class="muted">{{ job.message }}</p>
+        @if (job.status === 'failed') {
+          <p class="error">{{ job.error }}</p>
+        }
+      </div>
+    }
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    @if (status()?.connected) {
+      <button mat-button (click)="disconnect()">
+        <mat-icon>link_off</mat-icon> Disconnect
+      </button>
+    } @else {
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="!status()?.configured"
+        (click)="connect()">
+        <mat-icon>login</mat-icon> Connect Airtable
+      </button>
+    }
+    <button mat-flat-button color="primary" [disabled]="syncing()" (click)="runSync()"
+      matTooltip="Fetch bases, tables, records (pages) and users with Airtable pagination">
+      <mat-icon>sync</mat-icon> Run Sync
+    </button>
+  </mat-card-actions>
+</mat-card>

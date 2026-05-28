@@ -1,0 +1,34 @@
+.panel {
+  height: 100%;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mat-sys-primary-container, #d6e3ff);
+  border-radius: 50%;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.error {
+  color: #c62828;
+  font-size: 13px;
+}
+
+.sync-progress {
+  margin-top: 12px;
+}
