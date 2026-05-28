@@ -1,0 +1,17 @@
+<mat-toolbar color="primary" class="topbar">
+  <mat-icon>grid_view</mat-icon>
+  <span class="title">Sredio · Airtable Integration</span>
+  <span class="spacer"></span>
+  <span class="subtitle">Angular 19 · AG Grid 33 · Material</span>
+</mat-toolbar>
+
+<main class="content">
+  <section class="panels">
+    <app-connection-panel (synced)="onDataChanged()"></app-connection-panel>
+    <app-scraping-panel (scraped)="onDataChanged()"></app-scraping-panel>
+  </section>
+
+  <section class="explorer-section">
+    <app-data-explorer [reloadSignal]="reloadTick()"></app-data-explorer>
+  </section>
+</main>
