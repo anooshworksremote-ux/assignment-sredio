@@ -1,0 +1,66 @@
+<mat-card appearance="outlined" class="explorer">
+  <div class="toolbar">
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Active Integration</mat-label>
+      <mat-select [value]="selectedIntegration()" (selectionChange)="selectedIntegration.set($event.value)">
+        @for (i of integrations(); track i.key) {
+          <mat-option [value]="i.key">{{ i.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Entity (Collection)</mat-label>
+      <mat-select [value]="selectedEntity()" (selectionChange)="onEntityChange($event.value)">
+        @for (c of collections(); track c.key) {
+          <mat-option [value]="c.key">{{ c.label }} ({{ c.count }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [ngModel]="search()" (ngModelChange)="onSearch($event)"
+        placeholder="Search across all columns" />
+    </mat-form-field>
+
+    <span class="spacer"></span>
+
+    <button mat-stroked-button (click)="loadData()" matTooltip="Reload from server">
+      <mat-icon>refresh</mat-icon> Refresh
+    </button>
+    <button mat-stroked-button (click)="exportCsv()" [disabled]="!rowData().length">
+      <mat-icon>download</mat-icon> Export CSV
+    </button>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (chartOptions(); as opts) {
+    <div class="chart">
+      <ag-charts [options]="opts"></ag-charts>
+    </div>
+  }
+
+  <div class="grid-meta">
+    <span>{{ total() }} record(s) in <strong>{{ selectedEntity() }}</strong></span>
+    <span class="muted">Filter, sort &amp; search apply across all columns.</span>
+  </div>
+
+  <ag-grid-angular
+    class="grid"
+    [theme]="theme"
+    [rowData]="rowData()"
+    [columnDefs]="columnDefs()"
+    [defaultColDef]="defaultColDef"
+    [quickFilterText]="search()"
+    [pagination]="true"
+    [paginationPageSize]="50"
+    [paginationPageSizeSelector]="[25, 50, 100, 200]"
+    [animateRows]="true"
+    (gridReady)="onGridReady($event)">
+  </ag-grid-angular>
+</mat-card>
