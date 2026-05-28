@@ -1,0 +1,72 @@
+<mat-card appearance="outlined" class="panel">
+  <mat-card-header>
+    <div mat-card-avatar class="avatar">
+      <mat-icon>history</mat-icon>
+    </div>
+    <mat-card-title>Revision History Scraper</mat-card-title>
+    <mat-card-subtitle>Part B — cookies, MFA &amp; changelog scraping</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="status-row">
+      @if (session(); as s) {
+        @if (s.hasSession && s.valid) {
+          <mat-chip-set>
+            <mat-chip highlighted color="primary">
+              <mat-icon matChipAvatar>verified_user</mat-icon> Cookies valid
+            </mat-chip>
+          </mat-chip-set>
+          @if (s.harvestedAt) {
+            <span class="muted">Harvested {{ s.harvestedAt | date: 'short' }}</span>
+          }
+        } @else if (s.hasSession) {
+          <mat-chip-set>
+            <mat-chip><mat-icon matChipAvatar>error</mat-icon> Cookies expired</mat-chip>
+          </mat-chip-set>
+        } @else {
+          <mat-chip-set><mat-chip>No session yet</mat-chip></mat-chip-set>
+        }
+      }
+    </div>
+
+    <div class="inputs">
+      <mat-form-field appearance="outline">
+        <mat-label>MFA Code</mat-label>
+        <input matInput [(ngModel)]="mfaCode" inputmode="numeric" placeholder="6-digit code"
+          maxlength="8" />
+        <mat-hint>Passed to the backend login to harvest cookies</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="limit">
+        <mat-label>Page limit</mat-label>
+        <input matInput type="number" [(ngModel)]="limit" min="1" />
+        <mat-hint>Tested with 200+</mat-hint>
+      </mat-form-field>
+    </div>
+
+    @if (scrapeJob(); as job) {
+      <div class="progress">
+        @if (busy()) {
+          <mat-progress-bar
+            [mode]="job.total ? 'determinate' : 'indeterminate'"
+            [value]="progressPct"></mat-progress-bar>
+        }
+        <p class="muted">{{ job.message }} ({{ job.progress }}/{{ job.total }})</p>
+        @if (job.status === 'failed') {
+          <p class="error">{{ job.error }}</p>
+        }
+      </div>
+    }
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    <button mat-button [disabled]="busy()" (click)="validate()"
+      matTooltip="Check whether stored cookies still authenticate; re-harvest with MFA if expired">
+      <mat-icon>fact_check</mat-icon> Validate cookies
+    </button>
+    <button mat-flat-button color="primary" [disabled]="busy()" (click)="runScrape()"
+      matTooltip="Harvest cookies if needed, then scrape Assignee + Status revision history">
+      <mat-icon>travel_explore</mat-icon> Scrape revisions
+    </button>
+  </mat-card-actions>
+</mat-card>

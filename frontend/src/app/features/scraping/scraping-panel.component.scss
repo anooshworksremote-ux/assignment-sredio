@@ -1,0 +1,43 @@
+.panel {
+  height: 100%;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mat-sys-tertiary-container, #d7e3ff);
+  border-radius: 50%;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.inputs {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.inputs .limit {
+  max-width: 140px;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.error {
+  color: #c62828;
+  font-size: 13px;
+}
+
+.progress {
+  margin-top: 8px;
+}
